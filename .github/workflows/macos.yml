@@ -183,20 +183,45 @@ jobs:
           platform: macos
           bin: ${{env.BIN}}
 
-      - name: Prepare artifact
+      # Zipping the editor bundle to retain executable bit;
+      # workaround for: https://github.com/actions/upload-artifact/issues/38
+      - name: Make editor bundle
+        if: matrix.opts.target == 'editor'
+        env:
+          APP_NAME: Godot${{matrix.opts.dotnet && '_mono' || ''}}.app
+          ARCH: ${{matrix.opts.arch}}
         run: |
-          rm -rf bin/build_deps/
-          chmod +x bin/godot.*
+          cp -R misc/dist/macos_tools.app "$APP_NAME"
+          contents="$APP_NAME/Contents"
+          mv "$contents/Info_${ARCH}.plist" "$contents/Info.plist"
+          rm "$contents"/Info_*.plist
+          mkdir -p "$contents/MacOS"
+          install -m 755 "bin/$BIN" "$contents/MacOS/Godot"
+          if [[ "$BIN" == *.mono ]]; then
+            cp -R bin/GodotSharp "$contents/Resources/GodotSharp"
+          fi
+          mkdir -p out/editor
+          zip -q -9 -r "out/editor/$APP_NAME.zip" "$APP_NAME"
+          echo -e "## Why another ZIP inside?\n\nWorkaround for: https://github.com/actions/upload-artifact/issues/38\n" > out/editor/README.md
 
-      - name: Upload artifact
+      - name: Upload editor bundle
+        if: matrix.opts.target == 'editor'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: tmp-${{matrix.opts.dotnet == true && 'dotnet-' || ''}}macos-${{matrix.opts.target}}-${{matrix.opts.arch}}
-          path: bin/*
+          name: ${{env.NAME_PREFIX}}${{matrix.opts.dotnet && '.dotnet' || ''}}.editor.macos.${{matrix.opts.arch}}
+          path: out/editor/*
 
-  make-macos-bundle:
+      - name: Upload template binary
+        if: matrix.opts.target != 'editor'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: tmp-${{matrix.opts.dotnet && 'dotnet-' || ''}}macos-${{matrix.opts.target}}-${{matrix.opts.arch}}
+          path: bin/${{env.BIN}}
+
+  make-macos-templates:
+    if: ${{ !inputs.test-build }}
     runs-on: "macos-latest"
-    name: Make macOS Bundles
+    name: Make macOS template bundle
     needs: macos-builds
 
     strategy:
@@ -205,12 +230,8 @@ jobs:
         opts:
           - download-prefix: tmp-macos
             dotnet: false
-            should-build: true
           - download-prefix: tmp-dotnet-macos
             dotnet: true
-            should-build: ${{ !inputs.test-build }}
-        exclude:
-          - { opts: { should-build: false } }
 
     steps:
       - name: Clone Godot
@@ -228,43 +249,7 @@ jobs:
       # Init version environment variables.
       - uses: ./modules/limboai/.github/actions/init-version
 
-      - name: Download editor artifact
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          pattern: ${{matrix.opts.download-prefix}}-editor-*
-          merge-multiple: true
-          path: bin/
-
-      # Zipping the editor bundle to retain executable bit;
-      # workaround for: https://github.com/actions/upload-artifact/issues/38
-      - name: Make editor bundle
-        env:
-          APP_NAME: Godot${{matrix.opts.dotnet == true && '_mono' || ''}}.app
-        run: |
-          ls bin/
-          lipo -create bin/godot.macos.editor.x86_64* bin/godot.macos.editor.arm64* -output bin/godot.macos.editor.universal
-          mkdir -p out/editor/
-          cp -r misc/dist/macos_tools.app out/editor/${APP_NAME}
-          mkdir -p out/editor/${APP_NAME}/Contents/{MacOS,Resources}
-          cp bin/godot.macos.editor.universal out/editor/${APP_NAME}/Contents/MacOS/Godot
-          chmod +x out/editor/${APP_NAME}/Contents/MacOS/Godot
-          cp -r bin/GodotSharp out/editor/${APP_NAME}/Contents/Resources/GodotSharp || true
-          pushd out/editor
-          zip -q -9 -r ${APP_NAME}.zip ${APP_NAME}
-          rm -rf ${APP_NAME}
-          echo -e "## Why another ZIP inside?\n\nWorkaround for: https://github.com/actions/upload-artifact/issues/38\n" > README.md
-          popd
-          rm -rf bin/*
-          ls out/editor/
-
-      - name: Upload editor bundle
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: ${{env.NAME_PREFIX}}${{matrix.opts.dotnet == true && '.dotnet' || ''}}.editor.macos.universal
-          path: out/editor/*
-
       - name: Download templates artifact
-        if: ${{ !inputs.test-build }}
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           pattern: ${{matrix.opts.download-prefix}}-template_*
@@ -272,21 +257,22 @@ jobs:
           path: bin/
 
       - name: Make templates bundle
-        if: ${{ !inputs.test-build }}
+        env:
+          MONO_SUFFIX: ${{ matrix.opts.dotnet && '.mono' || '' }}
         run: |
           rm -rf out/
           ls bin/
-          lipo -create bin/godot.macos.template_release.x86_64* bin/godot.macos.template_release.arm64* -output bin/godot.macos.template_release.universal
-          lipo -create bin/godot.macos.template_debug.x86_64* bin/godot.macos.template_debug.arm64* -output bin/godot.macos.template_debug.universal
           cp -r misc/dist/macos_template.app macos_template.app
           mkdir -p macos_template.app/Contents/MacOS
-          cp bin/godot.macos.template_debug.universal macos_template.app/Contents/MacOS/godot_macos_debug.universal
-          cp bin/godot.macos.template_release.universal macos_template.app/Contents/MacOS/godot_macos_release.universal
-          chmod +x macos_template.app/Contents/MacOS/godot_macos_{release,debug}.universal
+          for target in debug release; do
+            for arch in arm64 x86_64; do
+              install -m 755 "bin/godot.macos.template_${target}.${arch}${MONO_SUFFIX}" "macos_template.app/Contents/MacOS/godot_macos_${target}.${arch}"
+            done
+          done
           zip -q -9 -r macos.zip macos_template.app
           mkdir -p out/templates/
           mv macos.zip out/templates/macos.zip
-          echo "${GODOT_VERSION}.limboai+${LIMBOAI_VERSION}${{matrix.opts.dotnet == true && '.mono' || ''}}" > out/templates/version.txt
+          echo "${GODOT_VERSION}.limboai+${LIMBOAI_VERSION}${MONO_SUFFIX}" > out/templates/version.txt
           rm -rf bin/*
           ls out/templates/
 
@@ -297,7 +283,6 @@ jobs:
           failOnError: false
 
       - name: Upload templates bundle
-        if: ${{ !inputs.test-build }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: ${{env.NAME_PREFIX}}${{matrix.opts.dotnet == true && '.dotnet' || ''}}.export-templates.macos
