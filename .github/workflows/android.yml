@@ -23,7 +23,7 @@ env:
 
 jobs:
   android-builds:
-    runs-on: "ubuntu-22.04"
+    runs-on: "ubuntu-26.04"
     name: ${{ matrix.name }}
     strategy:
       fail-fast: false
@@ -164,6 +164,9 @@ jobs:
           python --version
           scons --version
 
+      - name: Set up AccessKit SDK
+        run: python misc/scripts/install_accesskit.py
+
       - name: Set up Swappy
         run: |
           cd thirdparty/swappy-frame-pacing/
@@ -194,7 +197,7 @@ jobs:
           path: platform/android/java/lib/libs/*
 
   make-android-package:
-    runs-on: "ubuntu-22.04"
+    runs-on: "ubuntu-26.04"
     needs: android-builds
     name: ${{ matrix.name }}
 
