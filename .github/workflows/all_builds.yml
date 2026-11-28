@@ -43,6 +43,13 @@ jobs:
     with:
       godot-ref: ${{ needs.resolve-godot-ref.outputs.godot-sha }}
 
+  visionos-build:
+    name: 🕶️ visionOS
+    needs: resolve-godot-ref
+    uses: ./.github/workflows/visionos.yml
+    with:
+      godot-ref: ${{ needs.resolve-godot-ref.outputs.godot-sha }}
+
   windows-build:
     name: 🪟 Windows
     needs: resolve-godot-ref
@@ -72,7 +79,7 @@ jobs:
   merge_templates:
     name: 📦 Merge templates
     if: ${{ always() }}
-    needs: [resolve-godot-ref, android-build, ios-build, linux-build, macos-build, windows-build, web-build]
+    needs: [resolve-godot-ref, android-build, ios-build, linux-build, macos-build, visionos-build, windows-build, web-build]
     uses: ./.github/workflows/merge_templates.yml
     with:
       godot-ref: ${{ needs.resolve-godot-ref.outputs.godot-sha }}
