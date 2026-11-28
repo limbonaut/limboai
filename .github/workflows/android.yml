@@ -255,12 +255,18 @@ jobs:
       - name: Generate Godot templates
         run: |
           cd platform/android/java
-          ./gradlew generateGodotTemplates
+          ./gradlew ${{ matrix.dotnet && 'generateGodotMonoTemplates' || 'generateGodotTemplates' }}
           cd ../../..
           ls -l bin/
 
           mkdir -p out/templates/
-          mv bin/android_* out/templates/
+          if [[ "${{ matrix.dotnet }}" == "true" ]]; then
+            mv bin/android_monoDebug.apk out/templates/android_debug.apk
+            mv bin/android_monoRelease.apk out/templates/android_release.apk
+          else
+            mv bin/android_debug.apk bin/android_release.apk out/templates/
+          fi
+          mv bin/android_source.zip out/templates/
           echo "${GODOT_VERSION}.limboai+${LIMBOAI_VERSION}${{matrix.dotnet == true && '.mono' || ''}}" > out/templates/version.txt
           ls -l out/*
 
