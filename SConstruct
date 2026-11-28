@@ -14,7 +14,7 @@ import os
 import subprocess
 import sys
 
-from limboai_version import generate_module_version_header, get_godot_cpp_ref
+from limboai_version import generate_module_version_header, read_deps_value
 
 sys.path.append("gdextension")
 from fix_icon_imports import fix_icon_imports
@@ -24,7 +24,7 @@ from update_icon_entries import update_icon_entries
 if not os.path.exists("godot-cpp"):
     print("Directory godot-cpp/ not found. Cloning repository...")
     result = subprocess.run(
-        ["git", "clone", "-b", get_godot_cpp_ref(), "https://github.com/godotengine/godot-cpp.git"],
+        ["git", "clone", "-b", read_deps_value("GODOT_CPP_REF"), "https://github.com/godotengine/godot-cpp.git"],
         check=True,
         # capture_output=True
     )
@@ -154,9 +154,9 @@ if deploy_icons:
 
 # Deploy limboai.gdextension into PROJECT/addons/limboai/bin.
 if deploy_manifest:
-    cmd_deploy_manifest = env.Command(
+    cmd_deploy_manifest = env.Substfile(
         project_dir + "/addons/limboai/bin/limboai.gdextension",
-        "gdextension/limboai.gdextension",
-        Copy("$TARGET", "$SOURCE"),
+        File("gdextension/limboai.gdextension"),
+        SUBST_DICT={"@GODOT_CPP_API_VERSION@": read_deps_value("GODOT_CPP_API_VERSION")},
     )
     Default(cmd_deploy_manifest)

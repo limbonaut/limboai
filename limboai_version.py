@@ -7,15 +7,15 @@ status = ""
 doc_branch = "v1.8.1"
 
 
-def get_godot_cpp_ref():
+def read_deps_value(key):
     import os
 
     deps_env_path = os.path.join(os.path.dirname(__file__), "deps.env")
     with open(deps_env_path, "r") as f:
         for line in f:
-            if line.startswith("GODOT_CPP_REF="):
+            if line.startswith(f"{key}="):
                 return line.strip().split("=", 1)[1]
-    return "unknown"
+    raise KeyError(f"{key} is missing from deps.env")
 
 
 # *** Code that generates version header

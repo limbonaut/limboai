@@ -1,7 +1,7 @@
 [configuration]
 
 entry_symbol = "limboai_init"
-compatibility_minimum = "4.2"
+compatibility_minimum = "@GODOT_CPP_API_VERSION@"
 
 [libraries]
 
