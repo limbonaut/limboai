@@ -23,7 +23,7 @@ env:
 
 jobs:
   android-builds:
-    runs-on: "ubuntu-22.04"
+    runs-on: "ubuntu-26.04"
     name: ${{ matrix.name }}
     strategy:
       fail-fast: false
@@ -151,7 +151,6 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
 
       - uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779 # v1.6.0
-        if: matrix.opts.platform == 'android'
         id: setup-ndk
         with:
           ndk-version: ${{ env.NDK_VERSION }}
@@ -163,6 +162,9 @@ jobs:
           python -m pip install scons=="${{env.SCONS_VERSION}}"
           python --version
           scons --version
+
+      - name: Set up AccessKit SDK
+        run: python misc/scripts/install_accesskit.py
 
       - name: Set up Swappy
         run: |
@@ -194,7 +196,7 @@ jobs:
           path: platform/android/java/lib/libs/*
 
   make-android-package:
-    runs-on: "ubuntu-22.04"
+    runs-on: "ubuntu-26.04"
     needs: android-builds
     name: ${{ matrix.name }}
 
@@ -252,12 +254,18 @@ jobs:
       - name: Generate Godot templates
         run: |
           cd platform/android/java
-          ./gradlew generateGodotTemplates
+          ./gradlew ${{ matrix.dotnet && 'generateGodotMonoTemplates' || 'generateGodotTemplates' }}
           cd ../../..
           ls -l bin/
 
           mkdir -p out/templates/
-          mv bin/android_* out/templates/
+          if [[ "${{ matrix.dotnet }}" == "true" ]]; then
+            mv bin/android_monoDebug.apk out/templates/android_debug.apk
+            mv bin/android_monoRelease.apk out/templates/android_release.apk
+          else
+            mv bin/android_debug.apk bin/android_release.apk out/templates/
+          fi
+          mv bin/android_source.zip out/templates/
           echo "${GODOT_VERSION}.limboai+${LIMBOAI_VERSION}${{matrix.dotnet == true && '.mono' || ''}}" > out/templates/version.txt
           ls -l out/*
 

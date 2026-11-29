@@ -40,28 +40,28 @@ jobs:
       matrix:
         opts:
           - name: 🐧 Linux (x86_64, release)
-            runner: ubuntu-22.04
+            runner: ubuntu-26.04
             platform: linux
             target: template_release
             arch: x86_64
             should-build: true
 
           - name: 🐧 Linux (x86_64, debug)
-            runner: ubuntu-22.04
+            runner: ubuntu-26.04
             platform: linux
             target: editor
             arch: x86_64
             should-build: true
 
           - name: 🐧 Linux (arm64, release)
-            runner: ubuntu-22.04
+            runner: ubuntu-26.04
             platform: linux
             target: template_release
             arch: arm64
             should-build: ${{ !inputs.test-build }}
 
           - name: 🐧 Linux (arm64, debug)
-            runner: ubuntu-22.04
+            runner: ubuntu-26.04
             platform: linux
             target: editor
             arch: arm64
@@ -96,7 +96,7 @@ jobs:
             should-build: true
 
           - name: 🌐 Web (wasm32, threads, release)
-            runner: ubuntu-22.04
+            runner: ubuntu-26.04
             platform: web
             target: template_release
             arch: wasm32
@@ -104,7 +104,7 @@ jobs:
             should-build: ${{ !inputs.test-build }}
 
           - name: 🌐 Web (wasm32, threads, debug)
-            runner: ubuntu-22.04
+            runner: ubuntu-26.04
             platform: web
             target: editor
             arch: wasm32
@@ -112,7 +112,7 @@ jobs:
             should-build: ${{ !inputs.test-build }}
 
           - name: 🌐 Web (wasm32, nothreads, release)
-            runner: ubuntu-22.04
+            runner: ubuntu-26.04
             platform: web
             target: template_release
             arch: wasm32
@@ -120,7 +120,7 @@ jobs:
             should-build: ${{ !inputs.test-build }}
 
           - name: 🌐 Web (wasm32, nothreads, debug)
-            runner: ubuntu-22.04
+            runner: ubuntu-26.04
             platform: web
             target: editor
             arch: wasm32
@@ -128,56 +128,56 @@ jobs:
             should-build: ${{ !inputs.test-build }}
 
           - name: 🤖 Android (arm64, release)
-            runner: ubuntu-22.04
+            runner: ubuntu-26.04
             platform: android
             target: template_release
             arch: arm64
             should-build: ${{ !inputs.test-build }}
 
           - name: 🤖 Android (arm64, debug)
-            runner: ubuntu-22.04
+            runner: ubuntu-26.04
             platform: android
             target: editor
             arch: arm64
             should-build: ${{ !inputs.test-build }}
 
           - name: 🤖 Android (arm32, release)
-            runner: ubuntu-22.04
+            runner: ubuntu-26.04
             platform: android
             target: template_release
             arch: arm32
             should-build: ${{ !inputs.test-build }}
 
           - name: 🤖 Android (arm32, debug)
-            runner: ubuntu-22.04
+            runner: ubuntu-26.04
             platform: android
             target: editor
             arch: arm32
             should-build: ${{ !inputs.test-build }}
 
           - name: 🤖 Android (x86_64, release)
-            runner: ubuntu-22.04
+            runner: ubuntu-26.04
             platform: android
             target: template_release
             arch: x86_64
             should-build: ${{ !inputs.test-build }}
 
           - name: 🤖 Android (x86_64, debug)
-            runner: ubuntu-22.04
+            runner: ubuntu-26.04
             platform: android
             target: editor
             arch: x86_64
             should-build: ${{ !inputs.test-build }}
 
           - name: 🤖 Android (x86_32, release)
-            runner: ubuntu-22.04
+            runner: ubuntu-26.04
             platform: android
             target: template_release
             arch: x86_32
             should-build: ${{ !inputs.test-build }}
 
           - name: 🤖 Android (x86_32, debug)
-            runner: ubuntu-22.04
+            runner: ubuntu-26.04
             platform: android
             target: editor
             arch: x86_32

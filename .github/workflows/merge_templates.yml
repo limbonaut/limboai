@@ -15,6 +15,10 @@ on:
 jobs:
   merge-templates:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suffix: ["", ".dotnet"]
     steps:
       - name: Clone Godot
         uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
@@ -31,16 +35,23 @@ jobs:
       # Init version environment variables.
       - uses: ./modules/limboai/.github/actions/init-version
 
-      - name: Merge classical templates
-        uses: actions/upload-artifact/merge@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - name: Download platform templates
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: ${{env.NAME_PREFIX}}.export-templates
-          pattern: ${{env.NAME_PREFIX}}.{export-templates,template_}*
-          delete-merged: true
+          pattern: &platform-templates ${{env.NAME_PREFIX}}${{matrix.suffix}}.{export-templates.,template_}*
+          merge-multiple: true
+          path: out/
 
-      - name: Merge .NET templates
-        uses: actions/upload-artifact/merge@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - name: Include ICU data
+        run: cp thirdparty/icu4c/icudt_godot.dat out/templates/
+
+      - name: Upload merged templates
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: ${{env.NAME_PREFIX}}.dotnet.export-templates
-          pattern: ${{env.NAME_PREFIX}}.dotnet.{export-templates,template_}*
-          delete-merged: true
+          name: ${{env.NAME_PREFIX}}${{matrix.suffix}}.export-templates
+          path: out/
+
+      - name: Delete platform template artifacts
+        uses: geekyeggo/delete-artifact@176a747ab7e287e3ff4787bf8a148716375ca118 # v6.0.0
+        with:
+          name: *platform-templates

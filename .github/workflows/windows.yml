@@ -217,7 +217,7 @@ jobs:
           mkdir -p deps/angle
           cd deps/angle
           base_url=https://github.com/godotengine/godot-angle-static/releases/download/chromium%2F
-          url="${base_url}${ANGLE_VERSION}/godot-angle-static-${{matrix.opts.arch}}-${{matrix.opts.llvm && 'llvm' || 'gcc'}}-release.zip"
+          url="${base_url}${ANGLE_VERSION}/godot-angle-static-${{matrix.opts.arch}}-${{matrix.opts.llvm && 'llvm' || 'gcc-13'}}-release.zip"
           echo "Downloading ${url}"
           curl -L -o "windows_${{matrix.opts.arch}}.zip" "${url}"
           unzip windows_${{matrix.opts.arch}}.zip
@@ -240,9 +240,6 @@ jobs:
 
       - name: Set up AccessKit SDK
         run: python ./misc/scripts/install_accesskit.py
-
-      - name: Set up WinRT SDK
-        run: python ./misc/scripts/install_winrt.py
 
       - name: Build using container
         shell: bash

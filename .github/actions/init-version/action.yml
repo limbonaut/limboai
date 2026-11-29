@@ -31,7 +31,14 @@ runs:
       shell: bash
       if: ${{ hashFiles('modules/limboai') != '' }}
       run: |
-        echo "GODOT_VERSION=$( (git describe --tags --exact-match HEAD 2>/dev/null || git rev-parse --short HEAD) | sed 's/\(.*\)-\(.*\)/\1/g' )" >> "$GITHUB_ENV"
+        python - <<'PY' >> "$GITHUB_ENV"
+        from version import major, minor, patch
+
+        number = f"{major}.{minor}"
+        if patch:
+            number += f".{patch}"
+        print(f"GODOT_VERSION={number}")
+        PY
 
     - name: Set NAME_PREFIX
       shell: bash
