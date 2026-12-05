@@ -59,6 +59,11 @@ void LimboHSM::_change_active_state(LimboState *p_state) {
 
 	if (active_state != nullptr) {
 		active_state->_enter();
+		if (active_state != p_state) {
+			// The new state's _enter() dispatched another transition, which has already
+			// emitted active_state_changed and cleared the cargo.
+			return;
+		}
 	}
 
 	emit_signal(LW_NAME(active_state_changed), active_state, previous_active);
@@ -74,6 +79,10 @@ void LimboHSM::_enter() {
 	ERR_FAIL_COND_MSG(initial_state == nullptr, "LimboHSM: Initial state is not set.");
 
 	LimboState::_enter();
+	if (!is_active()) {
+		// _enter() dispatched a transition that exited this HSM.
+		return;
+	}
 	_change_active_state(initial_state);
 }
 
