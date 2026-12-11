@@ -119,7 +119,7 @@ LimboAI can be used as either a C++ module or as a GDExtension shared library. G
 
 #### For GDExtension
 
-- You'll need SCons build tool and a C++ compiler. See also [Compiling](https://docs.godotengine.org/en/stable/contributing/development/compiling/index.html).
+- You'll need SCons build tool and a C++ compiler. See also [Compiling](https://docs.godotengine.org/en/stable/engine_details/development/compiling/index.html).
 - Run `scons target=editor` to build the plugin library for your current platform.
   - SCons will automatically clone the godot-cpp/ repository if it doesn't already exist in the `limboai/godot-cpp` directory.
   - By default, built targets are placed in the demo project: `demo/addons/limboai/bin/`
