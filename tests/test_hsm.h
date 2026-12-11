@@ -633,6 +633,59 @@ TEST_CASE("[Modules][LimboAI] Test active_state_changed emitted on startup") {
 	memdelete(agent);
 }
 
+TEST_CASE("[Modules][LimboAI] Test dispatch inside nested HSM _enter()") {
+	// A nested HSM that dispatches a transition out of itself while entering.
+	Node *agent = memnew(Node);
+	LimboHSM *hsm = memnew(LimboHSM);
+	SIGNAL_WATCH(hsm, "active_state_changed")
+	agent->add_child(hsm);
+
+	LimboState *state_ground = memnew(LimboState);
+	LimboHSM *state_air = memnew(LimboHSM);
+	LimboState *state_jump = memnew(LimboState);
+	Ref<CallbackCounter> air_entries = memnew(CallbackCounter);
+	Ref<CallbackCounter> air_updates = memnew(CallbackCounter);
+	Ref<CallbackCounter> air_exits = memnew(CallbackCounter);
+	wire_callbacks(state_air, air_entries, air_updates, air_exits);
+	Ref<CallbackCounter> jump_entries = memnew(CallbackCounter);
+	Ref<CallbackCounter> jump_updates = memnew(CallbackCounter);
+	Ref<CallbackCounter> jump_exits = memnew(CallbackCounter);
+	wire_callbacks(state_jump, jump_entries, jump_updates, jump_exits);
+
+	hsm->add_child(state_ground);
+	hsm->add_child(state_air);
+	state_air->add_child(state_jump);
+
+	hsm->add_transition(state_ground, state_air, "to_air");
+	hsm->add_transition(state_air, state_ground, "to_ground");
+	state_air->connect("entered",
+			callable_mp_static(_on_enter_dispatch).bind(state_air, "to_ground"));
+
+	hsm->set_initial_state(state_ground);
+	Ref<Blackboard> parent_scope = memnew(Blackboard);
+	hsm->initialize(agent, parent_scope);
+	hsm->set_active(true);
+	SIGNAL_DISCARD("active_state_changed");
+
+	hsm->dispatch("to_air");
+	REQUIRE(hsm->get_active_state() == state_ground);
+	CHECK_FALSE(state_air->is_active());
+	CHECK(state_air->get_active_state() == nullptr);
+	CHECK(jump_entries->num_callbacks == 0);
+	// The transition back to ground is reported once, not twice.
+	SIGNAL_CHECK("active_state_changed", Array({ { state_ground, state_air } }));
+
+	// Entering the nested HSM again still runs its enter callbacks.
+	hsm->dispatch("to_air");
+	REQUIRE(hsm->get_active_state() == state_ground);
+	CHECK(air_entries->num_callbacks == 2);
+	CHECK(air_exits->num_callbacks == 2);
+	CHECK(jump_entries->num_callbacks == 0);
+	SIGNAL_CHECK("active_state_changed", Array({ { state_ground, state_air } }));
+
+	memdelete(agent);
+}
+
 } //namespace TestHSM
 
 #endif // TEST_HSM_H
