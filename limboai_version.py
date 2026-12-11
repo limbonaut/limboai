@@ -1,10 +1,10 @@
 # Edit the following variables to change version info
 
 major = 1
-minor = 8
-patch = 1
+minor = 9
+patch = 0
 status = ""
-doc_branch = "v1.8.1"
+doc_branch = "v1.9.0"
 
 
 def read_deps_value(key):
