@@ -49,3 +49,15 @@ Installation instructions:
 5. Run the project.
 
 **Important**: To export your game using the module version of LimboAI, make sure to use the pre-compiled export templates included in the same GitHub release build.
+
+.. note::
+    **MacOS Specific:**
+	Running custom builds from GitHub may require selecting `Open Anyways` in the `Privacy & Security` preferences.
+
+	If this option is not visible, disable the MacOS quarantine for the downloaded Godot binary.  Open a new `Terminal` window, navigate to the directory where the `Godot` application has been unzipped, and run the following:
+
+	.. code:: zsh
+
+		xattr -dr com.apple.quarantine Godot.app
+
+	This will tell MacOS that the binary is safe to execute.
