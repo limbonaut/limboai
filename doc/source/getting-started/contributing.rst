@@ -35,6 +35,8 @@ To compile the module with a development build of Godot, see :ref:`godot-next`.
 
 Consult the `Godot Engine documentation <https://docs.godotengine.org/en/stable/engine_details/development/compiling/index.html>`_
 for detailed instructions on building the engine.
+To export a game that uses the LimboAI module, you'll also need to build
+export templates with the module included.
 
 **Unit tests** can be compiled using the ``tests=yes`` build option. To execute them,
 run the compiled Godot binary with the ``--test --tc="*[LimboAI]*"`` command-line options.
@@ -79,7 +81,7 @@ Compiling as GDExtension library
 --------------------------------
 
 You'll need the SCons build tool and a C++ compiler. See also `Compiling <https://docs.godotengine.org/en/stable/engine_details/development/compiling/index.html>`_.
-Run ``scons target=editor`` to build the plugin library for your current platform.
+Run ``scons target=editor api_version=4.8`` to build the plugin library for your current platform.
 
 - SCons will automatically clone the ``godot-cpp`` repository if it doesn't already exist in the ``limboai/godot-cpp`` directory.
 - By default, built targets are placed in the demo project: ``demo/addons/limboai/bin/``.
