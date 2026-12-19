@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
 
   push:
-    branches: [master]
+    branches: [master, godot-next]
     paths-ignore:
       - "README.md"
       - "LICENSE.md"
@@ -12,7 +12,7 @@ on:
       - "doc/**"
 
   pull_request:
-    branches: [master]
+    branches: [master, godot-next]
     paths-ignore:
       - "README.md"
       - "LICENSE.md"
