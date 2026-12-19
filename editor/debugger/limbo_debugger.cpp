@@ -45,9 +45,11 @@ LimboDebugger::~LimboDebugger() {
 }
 
 void LimboDebugger::initialize() {
+#ifdef DEBUG_ENABLED
 	if (IS_DEBUGGER_ACTIVE()) {
 		memnew(LimboDebugger);
 	}
+#endif
 }
 
 void LimboDebugger::deinitialize() {
