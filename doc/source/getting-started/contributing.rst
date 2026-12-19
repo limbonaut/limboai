@@ -3,10 +3,9 @@
 Contributing
 ============
 
-We target the latest stable version of the Godot Engine for development until a
-third beta or a release candidate of an upcoming Godot release becomes available.
+We develop LimboAI on the ``master`` branch using the latest stable version of Godot.
 If you want to contribute to the project, please ensure that you are using the
-corresponding Godot version.
+corresponding Godot Engine checkout.
 
 We follow the `Godot code style guidelines <https://docs.godotengine.org/en/stable/contributing/development/code_style_guidelines.html#doc-code-style-guidelines>`_.
 Please use ``clang-format`` to maintain consistent styling. You can install
@@ -28,14 +27,46 @@ Compiling as module of the Godot Engine
 .. code-block:: bash
 
    git clone https://github.com/godotengine/godot.git
-   git checkout 4.3-stable  # Replace "4.3-stable" with the latest stable tag
+   cd godot
+   git checkout 4.8-stable  # Replace "4.8-stable" with the latest stable tag
    git clone https://github.com/limbonaut/limboai modules/limboai
+
+To compile the module with a development build of Godot, see :ref:`godot-next`.
 
 Consult the `Godot Engine documentation <https://docs.godotengine.org/en/stable/engine_details/development/compiling/index.html>`_
 for detailed instructions on building the engine.
 
 **Unit tests** can be compiled using the ``tests=yes`` build option. To execute them,
 run the compiled Godot binary with the ``--test --tc="*[LimboAI]*"`` command-line options.
+
+.. _godot-next:
+
+Compiling the module with development versions of Godot
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+We use the `godot-next <https://github.com/limbonaut/limboai/tree/godot-next>`_
+branch to prepare LimboAI for the next stable release of Godot and to let
+you compile the module with development builds of Godot. When the next minor
+version of Godot is released as stable, we'll merge ``godot-next`` into
+LimboAI's ``master`` branch.
+
+For a fresh checkout, use these commands in place of the ones above:
+
+.. code-block:: bash
+
+   git clone https://github.com/godotengine/godot.git
+   cd godot
+   git clone --branch godot-next https://github.com/limbonaut/limboai.git modules/limboai
+
+Then compile Godot as usual. Our CI tests the module against Godot's
+``master`` branch, but ``godot-next`` may lag behind recent engine changes.
+The latest Godot commit may therefore fail to compile or run with LimboAI.
+
+We welcome pull requests to ``godot-next`` **only for compatibility fixes
+specific to development versions of Godot**. For example, an engine API
+change might prevent the module from compiling or cause the editor to crash.
+If the issue also affects stable Godot, submit the fix to LimboAI's
+``master`` branch instead.
 
 Building C# Packages
 ~~~~~~~~~~~~~~~~~~~~
