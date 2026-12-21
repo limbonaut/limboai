@@ -55,8 +55,8 @@ Behavior Trees are powerful hierarchical structures used to model and control th
 | Plugin Version           | GDExtension/AssetLib   | Module    |
 |--------------------------|------------------------|-----------|
 | `1.9.x` releases         | Godot 4.8 or higher    | Godot 4.8 |
-| `1.8.x` releases         | Godot 4.6 or higher    | Godot 4.7 |
-| `1.7.x` releases         | Godot 4.6 or higher    | Godot 4.6 |
+| `1.8.x` releases         | Godot 4.6, 4.7         | Godot 4.7 |
+| `1.7.x` releases         | Godot 4.6, 4.7         | Godot 4.6 |
 | `1.6.x` releases         | Godot 4.4, 4.5, 4.6    | Godot 4.6 |
 | `1.5.x` releases         | Godot 4.4, 4.5         | Godot 4.5 |
 | `1.4.x` releases         | Godot 4.4, 4.5         | Godot 4.4 |
