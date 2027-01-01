@@ -13,7 +13,7 @@
 
 #ifdef LIMBOAI_MODULE
 #include "main/performance.h"
-#define PERFORMANCE_ADD_CUSTOM_MONITOR(m_id, m_callable) (Performance::get_singleton()->add_custom_monitor(m_id, m_callable, Variant()))
+#define PERFORMANCE_ADD_CUSTOM_MONITOR(m_id, m_callable) (Performance::get_singleton()->add_custom_monitor(m_id, m_callable, Vector<Variant>()))
 #endif // LIMBOAI_MODULE
 
 #ifdef LIMBOAI_GDEXTENSION
